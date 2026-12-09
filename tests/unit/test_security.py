@@ -14,6 +14,7 @@ from app.core.security import (
 )
 from fastapi import Depends, FastAPI, HTTPException
 from fastapi.security import HTTPAuthorizationCredentials
+from starlette.requests import Request
 
 TEST_SECRET = "unit-test-secret-that-is-at-least-thirty-two-bytes"
 
@@ -63,8 +64,11 @@ class RequireRoleTests(unittest.IsolatedAsyncioTestCase):
             _env_file=None,
             jwt_secret=TEST_SECRET,
         )
+        request = Request({"type": "http", "headers": []})
         with patch("app.core.security.get_settings", return_value=chosen_settings):
-            return await require_role(minimum_role)(credentials)
+            user = await require_role(minimum_role)(request, credentials)
+        self.assertEqual(request.state.authenticated_user, user)
+        return user
 
     async def test_valid_supabase_compatible_token_returns_app_principal(self) -> None:
         subject = str(uuid4())
@@ -113,9 +117,10 @@ class RequireRoleTests(unittest.IsolatedAsyncioTestCase):
 
     async def test_missing_bearer_credentials_return_401(self) -> None:
         dependency = require_role(UserRole.VIEWER)
+        request = Request({"type": "http", "headers": []})
 
         with self.assertRaises(HTTPException) as raised:
-            await dependency(None)
+            await dependency(request, None)
 
         self.assertEqual(raised.exception.status_code, 401)
         self.assertEqual(

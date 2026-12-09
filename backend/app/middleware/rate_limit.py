@@ -95,3 +95,6 @@ class RateLimitMiddleware:
             return
 
         await self.app(scope, receive, send)
+
+    async def close(self) -> None:
+        await self.redis.aclose()

@@ -1,5 +1,5 @@
 import logging
-from collections.abc import AsyncIterator
+from collections.abc import AsyncGenerator
 from contextlib import asynccontextmanager
 
 from app.api.health import SERVICE_NAME, SERVICE_VERSION
@@ -7,6 +7,8 @@ from app.api.health import router as health_router
 from app.core.config import get_settings
 from app.core.database import create_tables, dispose_engine, engine
 from app.core.logging import setup_logging
+from app.middleware.audit import AuditMiddleware
+from app.middleware.rate_limit import RateLimitMiddleware
 from app.middleware.request_id import RequestIdMiddleware
 from app.services.seed_service import bootstrap_demo_data
 from fastapi import FastAPI, Request
@@ -18,7 +20,7 @@ logger = logging.getLogger(__name__)
 
 
 @asynccontextmanager
-async def application_lifespan(_: FastAPI) -> AsyncIterator[None]:
+async def application_lifespan(api: FastAPI) -> AsyncGenerator[None, None]:
     try:
         if engine.dialect.name == "sqlite":
             await create_tables()
@@ -26,7 +28,12 @@ async def application_lifespan(_: FastAPI) -> AsyncIterator[None]:
             await bootstrap_demo_data()
         yield
     finally:
-        await dispose_engine()
+        try:
+            rate_limiter = getattr(api.state, "rate_limit_middleware", None)
+            if rate_limiter is not None:
+                await rate_limiter.close()
+        finally:
+            await dispose_engine()
 
 
 async def _internal_server_error(
@@ -54,8 +61,11 @@ def create_app() -> ASGIApp:
     api.include_router(health_router)
     api.add_exception_handler(Exception, _internal_server_error)
 
+    audit_app = AuditMiddleware(api)
+    rate_limit_app = RateLimitMiddleware(audit_app)
+    api.state.rate_limit_middleware = rate_limit_app
     cors_app = CORSMiddleware(
-        api,
+        rate_limit_app,
         allow_origins=settings.cors_origins,
         allow_credentials=True,
         allow_methods=["*"],

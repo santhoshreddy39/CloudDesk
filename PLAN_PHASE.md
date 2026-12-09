@@ -68,7 +68,7 @@ Course documents 00–17 are not in this repo. This plan is the §19 phase plan 
 
 **Demo checkpoint.** Demo login issues an 8-hour token for the three demo users.
 
-**Exit.** Middleware order is CORS → RequestId → RateLimit → Audit. No service-role secret is returned to the client.
+**Exit.** HTTP request flow is RequestId → CORS → RateLimit → Audit so preflight responses also receive `X-Request-ID`. No service-role secret is returned to the client.
 
 ---
 
