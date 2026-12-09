@@ -134,9 +134,9 @@ Update each row in place. Do not mark a row done from intention.
 
 | Surface | State on 2026-12-09 |
 |---|---|
-| Implemented | Phase 1 (settings, JSON logging, health, request id, offline harness, Makefile, `.env.example`), Phase 2 (16 SQLAlchemy models, PostgreSQL schema/RLS/migrations, repositories, sample fixtures, seed bootstrap and generated SQL), and P3-1 (HS256 JWT verification and role authorization dependency). |
-| Validated locally | `.venv/Scripts/python.exe -m pytest -q`: 52 passed offline; Ruff and `uv lock --check` clean. GNU Make is not installed, so Makefile targets are unrun; `scripts/seed.py` was run twice against temporary SQLite and was idempotent. `make demo` does not exist yet. PostgreSQL DDL, RLS and `seed.sql` were checked locally but have not been run on a real PostgreSQL or Supabase account. |
-| Not merged | P3-1 changes are on the current `feature/jwt-rbac` branch and remain uncommitted. |
+| Implemented | Phase 1 (settings, JSON logging, health, request id, offline harness, Makefile, `.env.example`), Phase 2 (16 SQLAlchemy models, PostgreSQL schema/RLS/migrations, repositories, sample fixtures, seed bootstrap and generated SQL), and Phase 3 tasks P3-1 (JWT verification and role checks), P3-3 (Redis rate limiting), and P3-4 (audit middleware and request pipeline). P3-2 demo authentication routes and token issuance remain pending. |
+| Validated locally | Offline pytest: 63 passed with `PYTHONPATH=backend;.`; Ruff and `uv lock --check` clean. GNU Make is not installed, so Makefile targets are unrun; `scripts/seed.py` was run twice against temporary SQLite and was idempotent. `make demo` does not exist yet. PostgreSQL DDL, RLS and `seed.sql` were checked locally but have not been run on a real PostgreSQL or Supabase account. |
+| Merge status | P3-1, P3-3, and P3-4 are merged into `development` (PRs #9, #10, and #11). P3-2 remains pending. |
 | Repair | The Phase 1 merge into `development` had left `main.py`, `health.py`, `request_id.py`, `pyproject.toml`, `uv.lock` and `tests/api/test_health.py` as two spliced versions (no test could be collected). They were repaired on the Phase 2 branch to the richer design in `docs/API_CONTRACT.md`; `uv.lock` was regenerated. |
 | Cloud credentials | None used. |
 | Applied to a real account | Nothing. |
