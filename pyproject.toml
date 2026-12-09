@@ -13,9 +13,22 @@ dependencies = [
     "pydantic-settings>=2.0,<3.0",
 ]
 
+[dependency-groups]
+dev = [
+    "pytest>=8.3,<9",
+    "pytest-asyncio>=0.24,<2",
+]
+
 [project.scripts]
 customer-support-agent-implement = "customer_support_agent_implement:main"
 
 [build-system]
 requires = ["uv_build>=0.12.10,<0.13.0"]
 build-backend = "uv_build"
+
+[tool.pytest.ini_options]
+asyncio_default_fixture_loop_scope = "session"
+asyncio_default_test_loop_scope = "session"
+asyncio_mode = "auto"
+pythonpath = ["backend"]
+testpaths = ["tests"]

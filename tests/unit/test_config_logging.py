@@ -15,7 +15,8 @@ class SettingsTests(unittest.TestCase):
         get_settings.cache_clear()
 
     def test_settings_defaults_and_effective_jwt_secret(self) -> None:
-        settings = Settings(_env_file=None)
+        with patch.dict(os.environ, {}, clear=True):
+            settings = Settings(_env_file=None)
 
         self.assertTrue(settings.demo_mode)
         self.assertEqual(settings.llm_provider, "fake")
