@@ -1,0 +1,49 @@
+import logging
+
+from fastapi import FastAPI, Request
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
+from starlette.types import ASGIApp
+
+from app.api.health import SERVICE_NAME, SERVICE_VERSION, router as health_router
+from app.core.config import get_settings
+from app.core.logging import setup_logging
+from app.middleware.request_id import RequestIdMiddleware
+
+logger = logging.getLogger(__name__)
+
+
+async def _internal_server_error(
+    request: Request,
+    exception: Exception,
+) -> JSONResponse:
+    logger.error(
+        "Unhandled %s request (%s)",
+        request.method,
+        type(exception).__name__,
+    )
+    return JSONResponse(
+        status_code=500,
+        content={"detail": "Internal server error"},
+    )
+
+
+def create_app() -> ASGIApp:
+    settings = get_settings()
+    api = FastAPI(title=SERVICE_NAME, version=SERVICE_VERSION)
+    api.include_router(health_router)
+    api.add_exception_handler(Exception, _internal_server_error)
+
+    cors_app = CORSMiddleware(
+        api,
+        allow_origins=settings.cors_origins,
+        allow_credentials=True,
+        allow_methods=["*"],
+        allow_headers=["*"],
+        expose_headers=["X-Request-ID"],
+    )
+    return RequestIdMiddleware(cors_app)
+
+
+setup_logging()
+app = create_app()
