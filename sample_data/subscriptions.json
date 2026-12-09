@@ -1,0 +1,90 @@
+[
+  {
+    "id": "00000000-0000-4000-8000-000000000201",
+    "customer_id": "00000000-0000-4000-8000-000000000101",
+    "plan": "enterprise",
+    "seats": 50,
+    "status": "active",
+    "mrr": 499.0,
+    "storage_quota_gb": 2000,
+    "storage_used_gb": 1480,
+    "api_rate_limit": 12000
+  },
+  {
+    "id": "00000000-0000-4000-8000-000000000202",
+    "customer_id": "00000000-0000-4000-8000-000000000102",
+    "plan": "business",
+    "seats": 8,
+    "status": "active",
+    "mrr": 99.0,
+    "storage_quota_gb": 500,
+    "storage_used_gb": 210,
+    "api_rate_limit": 6000
+  },
+  {
+    "id": "00000000-0000-4000-8000-000000000203",
+    "customer_id": "00000000-0000-4000-8000-000000000103",
+    "plan": "pro",
+    "seats": 12,
+    "status": "past_due",
+    "mrr": 49.0,
+    "storage_quota_gb": 200,
+    "storage_used_gb": 82,
+    "api_rate_limit": 3000
+  },
+  {
+    "id": "00000000-0000-4000-8000-000000000204",
+    "customer_id": "00000000-0000-4000-8000-000000000104",
+    "plan": "pro",
+    "seats": 5,
+    "status": "active",
+    "mrr": 49.0,
+    "storage_quota_gb": 200,
+    "storage_used_gb": 198,
+    "api_rate_limit": 3000
+  },
+  {
+    "id": "00000000-0000-4000-8000-000000000205",
+    "customer_id": "00000000-0000-4000-8000-000000000105",
+    "plan": "enterprise",
+    "seats": 80,
+    "status": "active",
+    "mrr": 499.0,
+    "storage_quota_gb": 3000,
+    "storage_used_gb": 1750,
+    "api_rate_limit": 15000
+  },
+  {
+    "id": "00000000-0000-4000-8000-000000000206",
+    "customer_id": "00000000-0000-4000-8000-000000000106",
+    "plan": "business",
+    "seats": 15,
+    "status": "active",
+    "mrr": 99.0,
+    "storage_quota_gb": 500,
+    "storage_used_gb": 430,
+    "api_rate_limit": 6000
+  },
+  {
+    "id": "00000000-0000-4000-8000-000000000207",
+    "customer_id": "00000000-0000-4000-8000-000000000107",
+    "plan": "free",
+    "seats": 3,
+    "status": "trial",
+    "mrr": 0.0,
+    "storage_quota_gb": 10,
+    "storage_used_gb": 4,
+    "api_rate_limit": 500
+  },
+  {
+    "id": "00000000-0000-4000-8000-000000000208",
+    "customer_id": "00000000-0000-4000-8000-000000000108",
+    "plan": "free",
+    "seats": 4,
+    "status": "active",
+    "mrr": 0.0,
+    "storage_quota_gb": 10,
+    "storage_used_gb": 7,
+    "api_rate_limit": 500
+  }
+]

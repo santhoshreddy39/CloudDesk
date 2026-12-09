@@ -25,8 +25,8 @@ Durable facts for this repository. `CLAUDE.md` wins if this file drifts. Update 
 - Stage 17 (Agentic DevOps) is optional and depends on stages 13–16. It is outside core Project 1 completion.
 - 2026-10-25 — F14 / observability: process settings are `get_settings()` in `backend/app/core/config.py` (cached). JSON logs come from `setup_logging()` and `log_context()` in `backend/app/core/logging.py`. Every line includes `request_id` and `workflow_id` (`null` when unset). `model_dump()` redacts secrets and URL passwords; connection code reads the attributes.
 - 2026-10-25 — N3: `RequestIdMiddleware` echoes a safe `X-Request-ID` or assigns a UUID, binds `log_context`, and sets the header on application responses, including 404 and 500. CORS sits outside it and exposes the header. `/health` and `/health/live` do not probe dependencies. `/health/ready` returns 200 `ready` or 503 `degraded` from configuration checks until the database, Redis, vector store, and LLM clients exist. Those details never include a URL, password, or API key.
-- 2026-11-21 - F1/F4 (Phase 2): ids are `varchar(36)` UUID text in Postgres too (not `uuid`), so the same SQLAlchemy models run on asyncpg and SQLite. Sample-data ids are `uuid5` of a key, so reseeding cannot duplicate rows. SQLite engines turn `PRAGMA foreign_keys` on so FK errors match Postgres.
-- 2026-11-21 - Phase 2: the demo bootstrap loads profiles, customers, subscriptions, workspaces, products, support_articles (15 KB articles), incidents, tickets and one ticket_message each. It runs only when `DEMO_MODE=true` and there are no customers and no tickets. Tickets start `new` with no category or severity; the workflow sets them.
+- 2026-11-21 - F1/F4 (Phase 2): ids are `varchar(36)` UUID text in Postgres too (not `uuid`), so the same SQLAlchemy models run on asyncpg and SQLite. Fixture IDs are stable UUIDs; article IDs are generated with uuid5 from their slugs. SQLite engines turn `PRAGMA foreign_keys` on so FK errors match Postgres.
+- 2026-12-09 - P2-4: the demo bootstrap atomically loads profiles, customers, subscriptions, workspaces, products, support_articles (15 KB articles), incidents, tickets and one ticket_message per ticket. It runs only when `DEMO_MODE=true`; a complete fixture set is skipped on later startups, while a nonempty database without the complete fixture set is rejected. Tickets start `new` with fixture category and severity values that the workflow can later update.
 - 2026-11-21 - Phase 2: `sample_data/previous_resolutions.json` is NOT loaded into the database (there is no table for it among the 16). The Knowledge Agent reads it directly for similar cases in Phase 8.
 - 2026-11-21 - Phase 2: `database/seed.sql` is generated from the same records by `scripts/generate_seed_sql.py`; a test fails if it is stale. `database/schema.sql` was bootstrapped from the models and is now hand-owned. Migration 0001 copies it, 0002 copies `rls_policies.sql`.
 
@@ -131,16 +131,16 @@ Cases live in `datasets/eval_cases.json` and each case needs a valid `expected_c
 
 Update each row in place. Do not mark a row done from intention.
 
-| Surface | State on 2026-11-21 |
+| Surface | State on 2026-12-09 |
 |---|---|
 | Implemented | Phase 1 (settings, JSON logging, health, request id, offline harness, Makefile, `.env.example`) and Phase 2 (16 SQLAlchemy models, `database/schema.sql`, RLS, migrations 0001-0002, repositories, `sample_data/`, `seed_service`, lifespan bootstrap, `scripts/seed.py`, generated `database/seed.sql`). |
-| Validated locally | `.venv/Scripts/python.exe -m pytest -q`: 68 passed offline; `ruff check .` clean. `make` is not installed on this Windows machine, so Makefile targets are unrun; the `make seed` command was run directly (`scripts/seed.py`) and is idempotent. `make demo` does not exist yet. Postgres DDL, RLS and `seed.sql` were checked against the models by tests only; they have never been run on a real Postgres or Supabase. |
-| Not merged | Phase 2 work sits on branch `feat/Phase2_Persistence_and_demo_data`, uncommitted. |
+| Validated locally | `.venv/Scripts/python.exe -m pytest -q`: 44 passed offline; Ruff and `uv lock --check` clean. GNU Make is not installed on this Windows machine, so Makefile targets are unrun; the `scripts/seed.py` command was run twice against a temporary SQLite database and was idempotent. `make demo` does not exist yet. Postgres DDL, RLS and `seed.sql` were checked against the models by tests only; they have never been run on a real Postgres or Supabase. |
+| Not merged | Phase 2 work sits on branch `feature/sample-data-bootstrap`, uncommitted. |
 | Repair | The Phase 1 merge into `development` had left `main.py`, `health.py`, `request_id.py`, `pyproject.toml`, `uv.lock` and `tests/api/test_health.py` as two spliced versions (no test could be collected). They were repaired on the Phase 2 branch to the richer design in `docs/API_CONTRACT.md`; `uv.lock` was regenerated. |
 | Cloud credentials | None used. |
 | Applied to a real account | Nothing. |
 | GitHub Actions | Workflow files are not in the repo. None have been executed. |
-| Phase plan | Phases 1 and 2 validated locally. Phases 3-13 not started. `CLAUDE.md` section 19 still says Phase 1 in progress and Phase 2 not started; update it between sessions. |
+| Phase plan | Phases 1 and 2 validated locally. Phases 3-13 not started. |
 
 ## Open questions from `CLAUDE.md` §20
 

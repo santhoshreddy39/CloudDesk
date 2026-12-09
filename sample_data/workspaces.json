@@ -1,0 +1,74 @@
+[
+  {
+    "id": "00000000-0000-4000-8000-000000000301",
+    "customer_id": "00000000-0000-4000-8000-000000000101",
+    "name": "Northstar Main",
+    "member_count": 48,
+    "storage_used_gb": 1480,
+    "integrations": ["slack", "google-drive"],
+    "sso_enabled": true
+  },
+  {
+    "id": "00000000-0000-4000-8000-000000000302",
+    "customer_id": "00000000-0000-4000-8000-000000000102",
+    "name": "Brightpath Team",
+    "member_count": 8,
+    "storage_used_gb": 210,
+    "integrations": ["slack"],
+    "sso_enabled": false
+  },
+  {
+    "id": "00000000-0000-4000-8000-000000000303",
+    "customer_id": "00000000-0000-4000-8000-000000000103",
+    "name": "Riverbank Research",
+    "member_count": 12,
+    "storage_used_gb": 82,
+    "integrations": ["google-drive"],
+    "sso_enabled": false
+  },
+  {
+    "id": "00000000-0000-4000-8000-000000000304",
+    "customer_id": "00000000-0000-4000-8000-000000000104",
+    "name": "Maple Product",
+    "member_count": 5,
+    "storage_used_gb": 198,
+    "integrations": [],
+    "sso_enabled": false
+  },
+  {
+    "id": "00000000-0000-4000-8000-000000000305",
+    "customer_id": "00000000-0000-4000-8000-000000000105",
+    "name": "Cedar Care",
+    "member_count": 76,
+    "storage_used_gb": 1750,
+    "integrations": ["slack", "salesforce"],
+    "sso_enabled": true
+  },
+  {
+    "id": "00000000-0000-4000-8000-000000000306",
+    "customer_id": "00000000-0000-4000-8000-000000000106",
+    "name": "Paperkite Studio",
+    "member_count": 15,
+    "storage_used_gb": 430,
+    "integrations": ["slack"],
+    "sso_enabled": false
+  },
+  {
+    "id": "00000000-0000-4000-8000-000000000307",
+    "customer_id": "00000000-0000-4000-8000-000000000107",
+    "name": "Lighthouse Class",
+    "member_count": 3,
+    "storage_used_gb": 4,
+    "integrations": [],
+    "sso_enabled": false
+  },
+  {
+    "id": "00000000-0000-4000-8000-000000000308",
+    "customer_id": "00000000-0000-4000-8000-000000000108",
+    "name": "Cloudberry Editorial",
+    "member_count": 4,
+    "storage_used_gb": 7,
+    "integrations": ["slack"],
+    "sso_enabled": false
+  }
+]

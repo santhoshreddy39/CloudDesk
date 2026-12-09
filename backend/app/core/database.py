@@ -1,4 +1,5 @@
 from collections.abc import AsyncIterator
+from pathlib import Path
 
 from app.core.config import get_settings
 from app.models.entities import Base
@@ -48,6 +49,11 @@ async def create_tables(target_engine: AsyncEngine = engine) -> None:
         raise RuntimeError(
             "PostgreSQL tables must be managed through database migrations"
         )
+    database_path = target_engine.url.database
+    if database_path and database_path != ":memory:" and not database_path.startswith(
+        "file:"
+    ):
+        Path(database_path).parent.mkdir(parents=True, exist_ok=True)
     async with target_engine.begin() as connection:
         await connection.run_sync(Base.metadata.create_all)
 

@@ -6,11 +6,12 @@ else
 PYTHON ?= .venv/bin/python
 endif
 
-.PHONY: help setup backend test lint
+.PHONY: help setup backend seed test lint
 
 help:
 	@echo "setup    Install dependencies and create .env if missing"
 	@echo "backend  Run the API on http://localhost:8000"
+	@echo "seed     Load the demo data into the local database"
 	@echo "test     Run the offline test suite"
 	@echo "lint     Run Ruff"
 
@@ -20,6 +21,9 @@ setup:
 
 backend:
 	$(PYTHON) -m uvicorn app.main:app --app-dir backend --host 0.0.0.0 --port 8000
+
+seed:
+	$(PYTHON) scripts/seed.py
 
 test:
 	$(PYTHON) -m pytest -q

@@ -1,0 +1,38 @@
+[
+  {
+    "id": "00000000-0000-4000-8000-000000000401",
+    "slug": "free",
+    "name": "CloudDesk Free",
+    "description": "A starter workspace for small teams.",
+    "category": "plan",
+    "monthly_price": 0.0,
+    "features": ["10 GB storage", "Basic sharing", "Community support"]
+  },
+  {
+    "id": "00000000-0000-4000-8000-000000000402",
+    "slug": "pro",
+    "name": "CloudDesk Pro",
+    "description": "More storage and collaboration tools for growing teams.",
+    "category": "plan",
+    "monthly_price": 49.0,
+    "features": ["200 GB storage", "External sharing", "Priority support"]
+  },
+  {
+    "id": "00000000-0000-4000-8000-000000000403",
+    "slug": "business",
+    "name": "CloudDesk Business",
+    "description": "Administration features for established teams.",
+    "category": "plan",
+    "monthly_price": 99.0,
+    "features": ["500 GB storage", "Audit history", "Team administration"]
+  },
+  {
+    "id": "00000000-0000-4000-8000-000000000404",
+    "slug": "enterprise",
+    "name": "CloudDesk Enterprise",
+    "description": "Advanced identity and support options for large teams.",
+    "category": "plan",
+    "monthly_price": 499.0,
+    "features": ["Custom storage", "SSO", "Named support contact"]
+  }
+]

@@ -1,16 +1,32 @@
 import logging
+from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager
 
 from app.api.health import SERVICE_NAME, SERVICE_VERSION
 from app.api.health import router as health_router
 from app.core.config import get_settings
+from app.core.database import create_tables, dispose_engine, engine
 from app.core.logging import setup_logging
 from app.middleware.request_id import RequestIdMiddleware
+from app.services.seed_service import bootstrap_demo_data
 from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from starlette.types import ASGIApp
 
 logger = logging.getLogger(__name__)
+
+
+@asynccontextmanager
+async def application_lifespan(_: FastAPI) -> AsyncIterator[None]:
+    try:
+        if engine.dialect.name == "sqlite":
+            await create_tables()
+        if get_settings().demo_mode:
+            await bootstrap_demo_data()
+        yield
+    finally:
+        await dispose_engine()
 
 
 async def _internal_server_error(
@@ -30,7 +46,11 @@ async def _internal_server_error(
 
 def create_app() -> ASGIApp:
     settings = get_settings()
-    api = FastAPI(title=SERVICE_NAME, version=SERVICE_VERSION)
+    api = FastAPI(
+        title=SERVICE_NAME,
+        version=SERVICE_VERSION,
+        lifespan=application_lifespan,
+    )
     api.include_router(health_router)
     api.add_exception_handler(Exception, _internal_server_error)
 
