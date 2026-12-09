@@ -27,6 +27,7 @@ Durable facts for this repository. `CLAUDE.md` wins if this file drifts. Update 
 - 2026-10-25 — N3: `RequestIdMiddleware` echoes a safe `X-Request-ID` or assigns a UUID, binds `log_context`, and sets the header on application responses, including 404 and 500. CORS sits outside it and exposes the header. `/health` and `/health/live` do not probe dependencies. `/health/ready` returns 200 `ready` or 503 `degraded` from configuration checks until the database, Redis, vector store, and LLM clients exist. Those details never include a URL, password, or API key.
 - 2026-11-21 - F1/F4 (Phase 2): ids are `varchar(36)` UUID text in Postgres too (not `uuid`), so the same SQLAlchemy models run on asyncpg and SQLite. Fixture IDs are stable UUIDs; article IDs are generated with uuid5 from their slugs. SQLite engines turn `PRAGMA foreign_keys` on so FK errors match Postgres.
 - 2026-12-09 - P2-4: the demo bootstrap atomically loads profiles, customers, subscriptions, workspaces, products, support_articles (15 KB articles), incidents, tickets and one ticket_message per ticket. It runs only when `DEMO_MODE=true`; a complete fixture set is skipped on later startups, while a nonempty database without the complete fixture set is rejected. Tickets start `new` with fixture category and severity values that the workflow can later update.
+- 2026-12-09 - N1/P3-1: PyJWT verifies HS256 access tokens with `settings.effective_jwt_secret`, requires `sub` and `exp`, and checks audience `authenticated`. The app role is read only from the signed `app_metadata.role` claim, not Supabase's top-level PostgreSQL `role`; `require_role` applies the viewer < agent < admin hierarchy.
 - 2026-11-21 - Phase 2: `sample_data/previous_resolutions.json` is NOT loaded into the database (there is no table for it among the 16). The Knowledge Agent reads it directly for similar cases in Phase 8.
 - 2026-11-21 - Phase 2: `database/seed.sql` is generated from the same records by `scripts/generate_seed_sql.py`; a test fails if it is stale. `database/schema.sql` was bootstrapped from the models and is now hand-owned. Migration 0001 copies it, 0002 copies `rls_policies.sql`.
 
@@ -133,14 +134,14 @@ Update each row in place. Do not mark a row done from intention.
 
 | Surface | State on 2026-12-09 |
 |---|---|
-| Implemented | Phase 1 (settings, JSON logging, health, request id, offline harness, Makefile, `.env.example`) and Phase 2 (16 SQLAlchemy models, `database/schema.sql`, RLS, migrations 0001-0002, repositories, `sample_data/`, `seed_service`, lifespan bootstrap, `scripts/seed.py`, generated `database/seed.sql`). |
-| Validated locally | `.venv/Scripts/python.exe -m pytest -q`: 44 passed offline; Ruff and `uv lock --check` clean. GNU Make is not installed on this Windows machine, so Makefile targets are unrun; the `scripts/seed.py` command was run twice against a temporary SQLite database and was idempotent. `make demo` does not exist yet. Postgres DDL, RLS and `seed.sql` were checked against the models by tests only; they have never been run on a real Postgres or Supabase. |
-| Not merged | Phase 2 work sits on branch `feature/sample-data-bootstrap`, uncommitted. |
+| Implemented | Phase 1 (settings, JSON logging, health, request id, offline harness, Makefile, `.env.example`), Phase 2 (16 SQLAlchemy models, PostgreSQL schema/RLS/migrations, repositories, sample fixtures, seed bootstrap and generated SQL), and P3-1 (HS256 JWT verification and role authorization dependency). |
+| Validated locally | `.venv/Scripts/python.exe -m pytest -q`: 52 passed offline; Ruff and `uv lock --check` clean. GNU Make is not installed, so Makefile targets are unrun; `scripts/seed.py` was run twice against temporary SQLite and was idempotent. `make demo` does not exist yet. PostgreSQL DDL, RLS and `seed.sql` were checked locally but have not been run on a real PostgreSQL or Supabase account. |
+| Not merged | P3-1 changes are on the current `feature/jwt-rbac` branch and remain uncommitted. |
 | Repair | The Phase 1 merge into `development` had left `main.py`, `health.py`, `request_id.py`, `pyproject.toml`, `uv.lock` and `tests/api/test_health.py` as two spliced versions (no test could be collected). They were repaired on the Phase 2 branch to the richer design in `docs/API_CONTRACT.md`; `uv.lock` was regenerated. |
 | Cloud credentials | None used. |
 | Applied to a real account | Nothing. |
 | GitHub Actions | Workflow files are not in the repo. None have been executed. |
-| Phase plan | Phases 1 and 2 validated locally. Phases 3-13 not started. |
+| Phase plan | Phases 1 and 2 validated locally. Phase 3 is in progress: P3-1 validated locally; P3-2 through P3-4 remain pending. Phases 4-13 not started. |
 
 ## Open questions from `CLAUDE.md` §20
 
