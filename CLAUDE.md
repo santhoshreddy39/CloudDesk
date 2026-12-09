@@ -316,7 +316,9 @@ tags, summary) → `chunk_article` → embeddings → vector store + BM25 → `r
   data before a reply is shown. Failure raises risk to `high`.
 - **Secrets:** never in code, never in memory notes, never in logs. Only `.env` (git-ignored) and
   `.env.example` (committed, placeholders only). `tests/deployment` checks no `.env` is committed.
-- **JWT:** HS256 via PyJWT, `settings.effective_jwt_secret` (Supabase JWT secret when set). Demo tokens
+- **JWT:** HS256 via PyJWT, `settings.effective_jwt_secret` (Supabase JWT secret when set). Require
+  `sub`, `exp`, and audience `authenticated`; application roles come from the signed
+  `app_metadata.role` claim (the top-level Supabase `role` remains the database role). Demo tokens
   expire in 8 h.
 - **Rate limit (N2):** fixed window per client in Redis, `RATE_LIMIT_PER_MINUTE` (demo 120).
 - **Audit (N6):** `AuditMiddleware` writes `audit_logs` for every non-GET request.
@@ -545,7 +547,7 @@ this file. Stage 17 is optional and is not a core exit criterion.
 |---|---|---|
 | 1 | Runtime skeleton | validated locally |
 | 2 | Persistence and demo data | validated locally |
-| 3 | Identity and request guards | not started |
+| 3 | Identity and request guards | in progress |
 | 4 | Support API | not started |
 | 5 | Knowledge pipeline | not started |
 | 6 | Tools and policy | not started |
