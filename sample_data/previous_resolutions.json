@@ -1,0 +1,38 @@
+[
+  {
+    "ticket_number": "CD-R-2001",
+    "subject": "Team cannot complete SAML sign-in",
+    "category": "login_issue",
+    "resolution_summary": "The customer verified the identity-provider callback URL and re-tested with one user before applying the corrected configuration to the workspace."
+  },
+  {
+    "ticket_number": "CD-R-2002",
+    "subject": "Invoice includes an inactive seat",
+    "category": "billing",
+    "resolution_summary": "Support reviewed the invoice period and seat history, then submitted a credit request for human approval."
+  },
+  {
+    "ticket_number": "CD-R-2003",
+    "subject": "Scheduled API sync receives 429 responses",
+    "category": "api_failure",
+    "resolution_summary": "The integration added exponential backoff and honored the server retry guidance, reducing repeated rate-limit responses."
+  },
+  {
+    "ticket_number": "CD-R-2004",
+    "subject": "Upload blocked at workspace quota",
+    "category": "storage_quota",
+    "resolution_summary": "The customer reviewed large archived files and compared the current plan limits before choosing an approved storage option."
+  },
+  {
+    "ticket_number": "CD-R-2005",
+    "subject": "Unexpected sign-in alerts",
+    "category": "security",
+    "resolution_summary": "The security team reviewed the report and directed the customer to secure affected accounts; support did not request passwords or authentication codes."
+  },
+  {
+    "ticket_number": "CD-R-2006",
+    "subject": "External collaborator cannot open a shared folder",
+    "category": "workspace_permissions",
+    "resolution_summary": "The workspace owner verified the member role and reissued a link with the intended access level."
+  }
+]

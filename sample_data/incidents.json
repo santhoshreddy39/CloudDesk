@@ -1,0 +1,26 @@
+[
+  {
+    "id": "00000000-0000-4000-8000-000000000501",
+    "title": "SSO sign-in delays for some enterprise teams",
+    "description": "The identity gateway is recovering from elevated latency. Existing sessions remain available.",
+    "status": "investigating",
+    "severity": "high",
+    "affected_services": ["sso", "authentication"]
+  },
+  {
+    "id": "00000000-0000-4000-8000-000000000502",
+    "title": "Increased API rate-limit responses",
+    "description": "A subset of API clients may receive 429 responses while traffic is balanced.",
+    "status": "monitoring",
+    "severity": "medium",
+    "affected_services": ["public-api", "sync"]
+  },
+  {
+    "id": "00000000-0000-4000-8000-000000000503",
+    "title": "File preview processing recovered",
+    "description": "Preview generation has returned to normal after a short processing backlog.",
+    "status": "resolved",
+    "severity": "low",
+    "affected_services": ["file-preview"]
+  }
+]

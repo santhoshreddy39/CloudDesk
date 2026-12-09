@@ -1,0 +1,74 @@
+[
+  {
+    "id": "00000000-0000-4000-8000-000000000101",
+    "name": "Emma Larson",
+    "email": "emma.larson@example.test",
+    "company": "Northstar Labs",
+    "status": "active",
+    "region": "North America",
+    "lifetime_value": 5988.0
+  },
+  {
+    "id": "00000000-0000-4000-8000-000000000102",
+    "name": "Marcus Chen",
+    "email": "marcus.chen@example.test",
+    "company": "Brightpath Studio",
+    "status": "active",
+    "region": "North America",
+    "lifetime_value": 2240.0
+  },
+  {
+    "id": "00000000-0000-4000-8000-000000000103",
+    "name": "Priya Nair",
+    "email": "priya.nair@example.test",
+    "company": "Riverbank Analytics",
+    "status": "past_due",
+    "region": "Europe",
+    "lifetime_value": 1840.0
+  },
+  {
+    "id": "00000000-0000-4000-8000-000000000104",
+    "name": "Noah Williams",
+    "email": "noah.williams@example.test",
+    "company": "Maple Works",
+    "status": "active",
+    "region": "North America",
+    "lifetime_value": 1320.0
+  },
+  {
+    "id": "00000000-0000-4000-8000-000000000105",
+    "name": "Sofia Alvarez",
+    "email": "sofia.alvarez@example.test",
+    "company": "Cedar Health",
+    "status": "active",
+    "region": "South America",
+    "lifetime_value": 7200.0
+  },
+  {
+    "id": "00000000-0000-4000-8000-000000000106",
+    "name": "Oliver Smith",
+    "email": "oliver.smith@example.test",
+    "company": "Paperkite Design",
+    "status": "active",
+    "region": "Europe",
+    "lifetime_value": 960.0
+  },
+  {
+    "id": "00000000-0000-4000-8000-000000000107",
+    "name": "Ava Patel",
+    "email": "ava.patel@example.test",
+    "company": "Lighthouse Learning",
+    "status": "trial",
+    "region": "Asia Pacific",
+    "lifetime_value": 360.0
+  },
+  {
+    "id": "00000000-0000-4000-8000-000000000108",
+    "name": "Liam Johnson",
+    "email": "liam.johnson@example.test",
+    "company": "Cloudberry Media",
+    "status": "active",
+    "region": "North America",
+    "lifetime_value": 480.0
+  }
+]
