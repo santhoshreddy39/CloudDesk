@@ -5,7 +5,7 @@ from typing import Annotated, Any
 
 import jwt
 from app.core.config import get_settings
-from fastapi import Depends, HTTPException, status
+from fastapi import Depends, HTTPException, Request, status
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 
 JWT_AUDIENCE = "authenticated"
@@ -84,6 +84,7 @@ def require_role(
         raise ValueError(f"Unknown application role: {minimum_role}") from error
 
     async def dependency(
+        request: Request,
         credentials: Annotated[
             HTTPAuthorizationCredentials | None,
             Depends(_bearer_scheme),
@@ -93,6 +94,7 @@ def require_role(
             raise _unauthorized()
 
         user = decode_access_token(credentials.credentials)
+        request.state.authenticated_user = user
         if ROLE_LEVELS[user.role] < ROLE_LEVELS[required_role]:
             raise HTTPException(
                 status_code=status.HTTP_403_FORBIDDEN,

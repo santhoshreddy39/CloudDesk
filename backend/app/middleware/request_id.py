@@ -37,6 +37,7 @@ class RequestIdMiddleware:
             return
 
         request_id = _request_id(scope.get("headers", []))
+        scope.setdefault("state", {})["request_id"] = request_id
         with log_context(request_id=request_id):
 
             async def send_with_request_id(message: Message) -> None:

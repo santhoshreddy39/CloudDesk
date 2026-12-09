@@ -125,7 +125,7 @@ Cases live in `datasets/eval_cases.json` and each case needs a valid `expected_c
 - Demo rate limit: `RATE_LIMIT_PER_MINUTE=120`.
 - `QDRANT_COLLECTION=clouddesk_knowledge`.
 - `get_settings()` is cached. A `.env` change requires a server restart.
-- Middleware order, outermost last: CORS → RequestId → RateLimit → Audit.
+- HTTP request flow: RequestId → CORS → RateLimit → Audit. Request ID wraps CORS so preflight responses also receive `X-Request-ID`.
 - Health: `/health`, `/health/live` (no I/O), `/health/ready` (db, redis, vector store, llm).
 
 ## Honest status
@@ -141,7 +141,7 @@ Update each row in place. Do not mark a row done from intention.
 | Cloud credentials | None used. |
 | Applied to a real account | Nothing. |
 | GitHub Actions | Workflow files are not in the repo. None have been executed. |
-| Phase plan | Phases 1 and 2 validated locally. Phase 3 is in progress: P3-1 and P3-3 validated locally; P3-2 and P3-4 remain pending. Phases 4-13 not started. |
+| Phase plan | Phases 1 and 2 validated locally. Phase 3 is in progress: P3-1, P3-3, and P3-4 validated locally; P3-2 remains pending. Phases 4-13 not started. |
 
 ## Open questions from `CLAUDE.md` §20
 
