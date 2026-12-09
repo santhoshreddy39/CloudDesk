@@ -190,9 +190,8 @@ class HealthRouteTests(unittest.TestCase):
         with patch(
             "app.api.health.get_settings",
             side_effect=RuntimeError("private diagnostic detail"),
-        ):
-            with self.assertLogs("app.main", level="ERROR"):
-                status, headers, body, error = _request("/health")
+        ), self.assertLogs("app.main", level="ERROR"):
+            status, headers, body, error = _request("/health")
 
         self.assertIsInstance(error, RuntimeError)
         self.assertEqual(status, 500)

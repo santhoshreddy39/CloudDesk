@@ -1,11 +1,10 @@
 import json
 import logging
 import sys
+from collections.abc import Generator
 from contextlib import contextmanager
 from contextvars import ContextVar, Token
-from datetime import datetime, timezone
-from typing import Generator
-
+from datetime import UTC, datetime
 
 _request_id: ContextVar[str | None] = ContextVar("request_id", default=None)
 _workflow_id: ContextVar[str | None] = ContextVar("workflow_id", default=None)
@@ -20,7 +19,7 @@ _UNSET = _Unset()
 
 class JsonFormatter(logging.Formatter):
     def format(self, record: logging.LogRecord) -> str:
-        timestamp = datetime.fromtimestamp(record.created, tz=timezone.utc)
+        timestamp = datetime.fromtimestamp(record.created, tz=UTC)
         payload: dict[str, object] = {
             "timestamp": timestamp.isoformat(timespec="milliseconds").replace(
                 "+00:00", "Z"

@@ -1,9 +1,8 @@
 from urllib.parse import urlsplit
 
+from app.core.config import Settings, get_settings
 from fastapi import APIRouter
 from fastapi.responses import JSONResponse
-
-from app.core.config import Settings, get_settings
 
 router = APIRouter()
 
