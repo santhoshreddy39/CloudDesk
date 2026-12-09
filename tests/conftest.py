@@ -3,7 +3,6 @@ import tempfile
 from pathlib import Path
 from uuid import uuid4
 
-
 _test_database = (
     Path(tempfile.gettempdir()) / f"clouddesk-test-{uuid4().hex}.db"
 )

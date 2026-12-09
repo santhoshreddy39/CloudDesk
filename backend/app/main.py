@@ -1,14 +1,14 @@
 import logging
 
+from app.api.health import SERVICE_NAME, SERVICE_VERSION
+from app.api.health import router as health_router
+from app.core.config import get_settings
+from app.core.logging import setup_logging
+from app.middleware.request_id import RequestIdMiddleware
 from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from starlette.types import ASGIApp
-
-from app.api.health import SERVICE_NAME, SERVICE_VERSION, router as health_router
-from app.core.config import get_settings
-from app.core.logging import setup_logging
-from app.middleware.request_id import RequestIdMiddleware
 
 logger = logging.getLogger(__name__)
 
