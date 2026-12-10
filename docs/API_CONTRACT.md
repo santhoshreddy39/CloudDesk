@@ -1,9 +1,8 @@
 # Project 1 - Backend API Contract (v1)
 
 This document defines the v1 contract and records implementation status. As of
-P4-2, health routes and the ticket list, create, and detail routes are
-implemented. The P3-2 demo-login/token-issuing route and P4 customer routes
-remain pending implementation.
+P4-3, health routes and the ticket and customer list/detail routes are
+implemented. The P3-2 demo-login/token-issuing route remains pending.
 
 Base URL: `http://localhost:8000` (frontend env `NEXT_PUBLIC_API_URL`). All
 routes below are prefixed with `/api/v1` except the health routes. Protected

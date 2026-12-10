@@ -80,7 +80,7 @@ Course documents 00–17 are not in this repo. This plan is the §19 phase plan 
 
 **Files.** `backend/app/api/` ticket and customer routers, `backend/app/schemas/`, `backend/app/services/`, `docs/API_CONTRACT.md`, `tests/api/` ticket tests.
 
-**Tests.** `tests/api/test_ticket_api.py` covers all ticket channels and the email default, atomic creation with the initial customer message, viewer/agent access, filtered and paginated listing, detail context and history, normalized validation errors, and missing resources. Customer, subscription, workspace, and previous tickets load for a known demo customer. Duplicate run-while-waiting is specified now and enforced in Phase 10.
+**Tests.** `tests/api/test_ticket_api.py` covers all ticket channels and the email default, atomic creation with the initial customer message, viewer/agent access, filtered and paginated listing, detail context and history, normalized validation errors, and missing resources. `tests/api/test_customer_api.py` covers customer search across name/email/company, pagination, plan derivation, viewer access, detail context, collection caps/counts, validation, and 404 handling. Duplicate run-while-waiting is specified now and enforced in Phase 10.
 
 **Demo checkpoint.** `make seed` then an API call creates a ticket and fetches `CD-1001` through `CD-1013`.
 
