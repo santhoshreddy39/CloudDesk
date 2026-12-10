@@ -131,9 +131,11 @@ export interface Workspace {
 
 export interface TicketDetail extends Ticket {
   messages: TicketMessage[];
+  messages_total: number;
   customer: Customer;
   subscription: Subscription | null;
   workspaces: Workspace[];
+  workspaces_total: number;
   history: TicketSummary[];
   history_total: number;
 }
@@ -141,6 +143,7 @@ export interface TicketDetail extends Ticket {
 export interface CustomerDetail extends Customer {
   subscription: Subscription | null;
   workspaces: Workspace[];
+  workspaces_total: number;
   tickets: TicketSummary[];
   tickets_total: number;
 }

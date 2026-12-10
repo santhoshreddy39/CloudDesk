@@ -1,6 +1,6 @@
 from app.models.entities import Customer, CustomerMemory, Subscription, Workspace
 from app.repositories.base import BaseRepository
-from sqlalchemy import select
+from sqlalchemy import func, select
 
 
 class CustomerRepository(BaseRepository[Customer]):
@@ -25,6 +25,14 @@ class SubscriptionRepository(BaseRepository[Subscription]):
 
 class WorkspaceRepository(BaseRepository[Workspace]):
     model = Workspace
+
+    async def count_for_customer(self, customer_id: str) -> int:
+        result = await self.session.scalar(
+            select(func.count(Workspace.id)).where(
+                Workspace.customer_id == customer_id
+            )
+        )
+        return int(result)
 
     async def list_for_customer(
         self,

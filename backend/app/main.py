@@ -4,6 +4,7 @@ from contextlib import asynccontextmanager
 
 from app.api.health import SERVICE_NAME, SERVICE_VERSION
 from app.api.health import router as health_router
+from app.api.tickets import router as tickets_router
 from app.core.config import get_settings
 from app.core.database import create_tables, dispose_engine, engine
 from app.core.logging import setup_logging
@@ -12,6 +13,7 @@ from app.middleware.rate_limit import RateLimitMiddleware
 from app.middleware.request_id import RequestIdMiddleware
 from app.services.seed_service import bootstrap_demo_data
 from fastapi import FastAPI, Request
+from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from starlette.types import ASGIApp
@@ -51,6 +53,17 @@ async def _internal_server_error(
     )
 
 
+async def _validation_error(
+    request: Request,
+    exception: RequestValidationError,
+) -> JSONResponse:
+    del request, exception
+    return JSONResponse(
+        status_code=422,
+        content={"detail": "Request validation failed"},
+    )
+
+
 def create_app() -> ASGIApp:
     settings = get_settings()
     api = FastAPI(
@@ -59,6 +72,8 @@ def create_app() -> ASGIApp:
         lifespan=application_lifespan,
     )
     api.include_router(health_router)
+    api.include_router(tickets_router)
+    api.add_exception_handler(RequestValidationError, _validation_error)
     api.add_exception_handler(Exception, _internal_server_error)
 
     audit_app = AuditMiddleware(api)
