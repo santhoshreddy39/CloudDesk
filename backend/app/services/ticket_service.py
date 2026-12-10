@@ -1,6 +1,6 @@
 from uuid import UUID, uuid4
 
-from app.models.entities import Customer, Subscription, Ticket
+from app.models.entities import Ticket
 from app.repositories.customers import (
     CustomerRepository,
     SubscriptionRepository,
@@ -8,7 +8,6 @@ from app.repositories.customers import (
 )
 from app.repositories.tickets import TicketMessageRepository, TicketRepository
 from app.schemas.support import (
-    CustomerResponse,
     SubscriptionResponse,
     TicketCreateRequest,
     TicketDetailResponse,
@@ -16,8 +15,11 @@ from app.schemas.support import (
     TicketListResponse,
     TicketMessageResponse,
     TicketResponse,
-    TicketSummaryResponse,
     WorkspaceResponse,
+)
+from app.services.response_mappers import (
+    customer_response,
+    ticket_summary_response,
 )
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -92,7 +94,7 @@ class TicketService:
         )
         return TicketListResponse(
             items=[
-                self._ticket_summary(ticket, customer_name)
+                ticket_summary_response(ticket, customer_name)
                 for ticket, customer_name in rows
             ],
             total=total,
@@ -128,7 +130,7 @@ class TicketService:
             limit=min(history_total + 1, MAX_TICKET_HISTORY + 1),
         )
         history = [
-            self._ticket_summary(previous, customer.name)
+            ticket_summary_response(previous, customer.name)
             for previous in history_rows
             if previous.id != ticket.id
         ][:MAX_TICKET_HISTORY]
@@ -140,7 +142,10 @@ class TicketService:
                 for message in messages
             ],
             messages_total=message_total,
-            customer=self._customer_response(customer, subscription),
+            customer=customer_response(
+                customer,
+                subscription.plan if subscription is not None else None,
+            ),
             subscription=(
                 SubscriptionResponse.model_validate(subscription)
                 if subscription is not None
@@ -156,47 +161,11 @@ class TicketService:
         )
 
     @staticmethod
-    def _ticket_summary(ticket: Ticket, customer_name: str) -> TicketSummaryResponse:
-        return TicketSummaryResponse(
-            id=ticket.id,
-            ticket_number=ticket.ticket_number,
-            subject=ticket.subject,
-            status=ticket.status,
-            severity=ticket.severity,
-            category=ticket.category,
-            customer_id=ticket.customer_id,
-            customer_name=customer_name,
-            channel=ticket.channel,
-            created_at=ticket.created_at,
-            updated_at=ticket.updated_at,
-            escalation_required=ticket.escalation_required,
-            approval_status=ticket.approval_status,
-        )
-
-    @classmethod
-    def _ticket_response(cls, ticket: Ticket, customer_name: str) -> TicketResponse:
+    def _ticket_response(ticket: Ticket, customer_name: str) -> TicketResponse:
         return TicketResponse(
-            **cls._ticket_summary(ticket, customer_name).model_dump(),
+            **ticket_summary_response(ticket, customer_name).model_dump(),
             body=ticket.body,
             assigned_to=ticket.assigned_to,
             resolved_at=ticket.resolved_at,
             tags=ticket.tags,
-        )
-
-    @staticmethod
-    def _customer_response(
-        customer: Customer,
-        subscription: Subscription | None,
-    ) -> CustomerResponse:
-        return CustomerResponse(
-            id=customer.id,
-            name=customer.name,
-            email=customer.email,
-            company=customer.company,
-            plan_name=subscription.plan if subscription is not None else None,
-            status=customer.status,
-            created_at=customer.created_at,
-            updated_at=customer.updated_at,
-            region=customer.region,
-            lifetime_value=customer.lifetime_value,
         )

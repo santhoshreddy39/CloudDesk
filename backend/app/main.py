@@ -2,6 +2,7 @@ import logging
 from collections.abc import AsyncGenerator
 from contextlib import asynccontextmanager
 
+from app.api.customers import router as customers_router
 from app.api.health import SERVICE_NAME, SERVICE_VERSION
 from app.api.health import router as health_router
 from app.api.tickets import router as tickets_router
@@ -72,6 +73,7 @@ def create_app() -> ASGIApp:
         lifespan=application_lifespan,
     )
     api.include_router(health_router)
+    api.include_router(customers_router)
     api.include_router(tickets_router)
     api.add_exception_handler(RequestValidationError, _validation_error)
     api.add_exception_handler(Exception, _internal_server_error)

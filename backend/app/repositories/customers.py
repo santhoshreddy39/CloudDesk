@@ -1,6 +1,6 @@
 from app.models.entities import Customer, CustomerMemory, Subscription, Workspace
 from app.repositories.base import BaseRepository
-from sqlalchemy import func, select
+from sqlalchemy import func, or_, select
 
 
 class CustomerRepository(BaseRepository[Customer]):
@@ -11,6 +11,44 @@ class CustomerRepository(BaseRepository[Customer]):
             select(Customer).where(Customer.email == email)
         )
         return result.first()
+
+    async def list_filtered_with_plan_names(
+        self,
+        *,
+        search: str | None = None,
+        offset: int = 0,
+        limit: int = 20,
+    ) -> list[tuple[Customer, str | None]]:
+        self._validate_pagination(offset, limit)
+        statement = (
+            select(Customer, Subscription.plan)
+            .outerjoin(Subscription, Subscription.customer_id == Customer.id)
+            .where(*self._search_filters(search))
+            .order_by(Customer.created_at.desc(), Customer.id)
+            .offset(offset)
+            .limit(limit)
+        )
+        result = await self.session.execute(statement)
+        return [(customer, plan_name) for customer, plan_name in result.all()]
+
+    async def count_filtered(self, *, search: str | None = None) -> int:
+        result = await self.session.scalar(
+            select(func.count(Customer.id)).where(*self._search_filters(search))
+        )
+        return int(result)
+
+    @staticmethod
+    def _search_filters(search: str | None) -> list[object]:
+        if not search or not search.strip():
+            return []
+        pattern = f"%{search.strip()}%"
+        return [
+            or_(
+                Customer.name.ilike(pattern),
+                Customer.email.ilike(pattern),
+                Customer.company.ilike(pattern),
+            )
+        ]
 
 
 class SubscriptionRepository(BaseRepository[Subscription]):
