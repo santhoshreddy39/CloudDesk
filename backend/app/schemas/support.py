@@ -133,9 +133,11 @@ class TicketMessageResponse(ResponseSchema):
 
 class TicketDetailResponse(TicketResponse):
     messages: list[TicketMessageResponse]
+    messages_total: int = Field(ge=0)
     customer: CustomerResponse
     subscription: SubscriptionResponse | None
     workspaces: list[WorkspaceResponse]
+    workspaces_total: int = Field(ge=0)
     history: list[TicketSummaryResponse]
     history_total: int = Field(ge=0)
 
@@ -143,6 +145,7 @@ class TicketDetailResponse(TicketResponse):
 class CustomerDetailResponse(CustomerResponse):
     subscription: SubscriptionResponse | None
     workspaces: list[WorkspaceResponse]
+    workspaces_total: int = Field(ge=0)
     tickets: list[TicketSummaryResponse]
     tickets_total: int = Field(ge=0)
 

@@ -1,9 +1,9 @@
 # Project 1 - Backend API Contract (v1)
 
-This document defines the target v1 contract; it does not imply that every route
-is implemented. As of P4-1, the backend still exposes health routes only. The
-P3-2 demo-login/token-issuing route and the P4 ticket/customer routes remain
-pending implementation.
+This document defines the v1 contract and records implementation status. As of
+P4-2, health routes and the ticket list, create, and detail routes are
+implemented. The P3-2 demo-login/token-issuing route and P4 customer routes
+remain pending implementation.
 
 Base URL: `http://localhost:8000` (frontend env `NEXT_PUBLIC_API_URL`). All
 routes below are prefixed with `/api/v1` except the health routes. Protected
@@ -89,9 +89,13 @@ TicketListResponse = { items: TicketSummary[], total: number, page: number, page
 TicketSummary = { id: UUID, ticket_number: string, subject: string, status: TicketStatus, severity: Severity, category: Category|null, customer_id: UUID, customer_name: string, channel: TicketChannel, created_at: ISODateTime, updated_at: ISODateTime, escalation_required: boolean, approval_status: ApprovalStatus }
 Ticket = TicketSummary & { body: string, assigned_to: UUID|null, resolved_at: ISODateTime|null, tags: string[] }
 TicketMessage = { id: UUID, ticket_id: UUID, role: "customer"|"agent"|"system"|"ai", author_name: string, body: string, internal: boolean, attachments: {name: string, url: string, size: number}[], created_at: ISODateTime }
-TicketDetail = Ticket & { messages: TicketMessage[], customer: Customer, subscription: Subscription|null, workspaces: Workspace[], history: TicketSummary[], history_total: number }
+TicketDetail = Ticket & { messages: TicketMessage[], messages_total: number, customer: Customer, subscription: Subscription|null, workspaces: Workspace[], workspaces_total: number, history: TicketSummary[], history_total: number }
 ```
 
+`TicketDetail.messages` contains up to the 100 most recent messages in
+chronological order; `messages_total` gives the full count.
+`TicketDetail.workspaces` contains up to the 100 most recently created
+workspaces; `workspaces_total` gives the full count.
 `TicketDetail.history` contains up to the 10 most recent tickets for the same
 customer, excluding the current ticket, and `history_total` gives the total
 number of matching prior tickets. Workflow state, events, actions, and
@@ -155,7 +159,7 @@ CustomerListResponse = { items: Customer[], total: number, page: number, page_si
 Customer = { id: UUID, name: string, email: string, company: string, plan_name: SubscriptionPlan|null, status: CustomerStatus, created_at: ISODateTime, updated_at: ISODateTime, region: string, lifetime_value: DecimalString }
 Subscription = { id: UUID, customer_id: UUID, plan: SubscriptionPlan, seats: number, status: string, renews_at: ISODateTime|null, mrr: DecimalString, storage_quota_gb: number, storage_used_gb: number, api_rate_limit: number }
 Workspace = { id: UUID, customer_id: UUID, name: string, member_count: number, storage_used_gb: number, integrations: string[], sso_enabled: boolean }
-CustomerDetail = Customer & { subscription: Subscription|null, workspaces: Workspace[], tickets: TicketSummary[], tickets_total: number }
+CustomerDetail = Customer & { subscription: Subscription|null, workspaces: Workspace[], workspaces_total: number, tickets: TicketSummary[], tickets_total: number }
 ```
 
 Customer search is a case-insensitive partial match over name, email, and
@@ -163,7 +167,9 @@ company and is limited to 200 characters. Pagination uses the same page
 defaults and maximum as tickets. A missing customer returns **404**.
 `plan_name` is derived from the customer's subscription and is `null` when no
 subscription exists. Decimal money fields
-(`lifetime_value` and `mrr`) are serialized as strings. `CustomerDetail.tickets`
+(`lifetime_value` and `mrr`) are serialized as strings.
+`CustomerDetail.workspaces` contains up to the 100 most recently created
+workspaces; `workspaces_total` gives the full count. `CustomerDetail.tickets`
 contains up to the 10 most recent tickets for that customer; `tickets_total`
 reports the full count.
 
