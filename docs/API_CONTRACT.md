@@ -1,8 +1,8 @@
 # Project 1 - Backend API Contract (v1)
 
-This document defines the v1 contract and records implementation status. As of
-P4-3, health routes and the ticket and customer list/detail routes are
-implemented. The P3-2 demo-login/token-issuing route remains pending.
+This document defines the v1 contract and records implementation status. Health,
+ticket, customer, and knowledge routes are implemented. The P3-2
+demo-login/token-issuing route remains pending.
 
 Base URL: `http://localhost:8000` (frontend env `NEXT_PUBLIC_API_URL`). All
 routes below are prefixed with `/api/v1` except the health routes. Protected
@@ -178,12 +178,20 @@ service and its privacy safeguards are added in a later phase.
 ## Knowledge base
 | Method | Path |
 |---|---|
-| GET | `/knowledge/articles?search=&category=` → `Article[]` |
-| GET | `/knowledge/articles/{id}` → `Article & { content }` |
-| POST | `/knowledge/search` body `{ query, top_k?: 5, mode?: "hybrid"|"semantic"|"keyword" }` → `{ results: Evidence[], mode, took_ms }` |
-| POST | `/knowledge/reindex` (admin) → `{ indexed: number }` |
+| GET | `/knowledge/articles?search=&category=` → `Article[]` (viewer+) |
+| GET | `/knowledge/articles/{id}` → `Article & { content }` (viewer+) |
+| POST | `/knowledge/search` body `{ query, top_k?: 5, mode?: "hybrid"|"semantic"|"keyword", category?: Category }` → `{ results: Evidence[], mode, took_ms }` (viewer+) |
+| POST | `/knowledge/reindex` → `{ indexed: number }` (admin only) |
 
 `Article = { id, slug, title, category, tags: string[], summary, updated_at }`
+
+Article listing supports a case-insensitive partial match over title, summary,
+and content, and an exact category filter. Search queries must contain 1-2000
+non-whitespace characters; `top_k` is between 1 and 20. Search category filters
+apply to both semantic and keyword retrieval. Reindexing reloads the Markdown
+source files, synchronizes the article table, recreates the configured vector
+collection, and returns the number of indexed chunks. It requires the `admin`
+role; all other knowledge routes require at least `viewer`.
 
 ## Escalations
 | Method | Path |

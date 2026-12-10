@@ -27,6 +27,7 @@ export type ApprovalStatus = "not_required" | "pending" | "approved" | "rejected
 export type CustomerStatus = "active" | "trial" | "past_due" | "churned";
 export type SubscriptionPlan = "free" | "pro" | "business" | "enterprise";
 export type TicketMessageRole = "customer" | "agent" | "system" | "ai";
+export type KnowledgeSearchMode = "hybrid" | "semantic" | "keyword";
 
 export interface ApiErrorResponse {
   detail: string;
@@ -51,6 +52,52 @@ export interface CustomerListParams {
   search?: string;
   page?: number;
   page_size?: number;
+}
+
+export interface KnowledgeArticle {
+  id: UUID;
+  slug: string;
+  title: string;
+  category: Category;
+  tags: string[];
+  summary: string;
+  updated_at: ISODateTime;
+}
+
+export interface KnowledgeArticleDetail extends KnowledgeArticle {
+  content: string;
+}
+
+export interface KnowledgeArticleListParams {
+  search?: string;
+  category?: Category;
+}
+
+export interface KnowledgeEvidence {
+  id: UUID;
+  title: string;
+  source: string;
+  snippet: string;
+  score: number;
+  url: string;
+  article_id: UUID;
+}
+
+export interface KnowledgeSearchRequest {
+  query: string;
+  top_k?: number;
+  mode?: KnowledgeSearchMode;
+  category?: Category;
+}
+
+export interface KnowledgeSearchResponse {
+  results: KnowledgeEvidence[];
+  mode: KnowledgeSearchMode;
+  took_ms: number;
+}
+
+export interface KnowledgeReindexResponse {
+  indexed: number;
 }
 
 export interface TicketSummary {

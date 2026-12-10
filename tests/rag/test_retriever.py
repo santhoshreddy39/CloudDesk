@@ -63,6 +63,9 @@ class StaticVectorStore:
     async def add_documents(self, documents: Sequence[ArticleChunk]) -> None:
         del documents
 
+    async def recreate(self) -> None:
+        self.results.clear()
+
     async def search(
         self,
         query: str,
@@ -87,6 +90,9 @@ class StaticVectorStore:
 
     async def health(self) -> bool:
         return True
+
+    async def aclose(self) -> None:
+        return None
 
 
 class HybridRetrieverTests(unittest.IsolatedAsyncioTestCase):

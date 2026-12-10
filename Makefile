@@ -6,12 +6,13 @@ else
 PYTHON ?= .venv/bin/python
 endif
 
-.PHONY: help setup backend seed test lint
+.PHONY: help setup backend seed ingest test lint
 
 help:
 	@echo "setup    Install dependencies and create .env if missing"
 	@echo "backend  Run the API on http://localhost:8000"
 	@echo "seed     Load the demo data into the local database"
+	@echo "ingest   Rebuild the knowledge article index"
 	@echo "test     Run the offline test suite"
 	@echo "lint     Run Ruff"
 
@@ -24,6 +25,9 @@ backend:
 
 seed:
 	$(PYTHON) scripts/seed.py
+
+ingest:
+	$(PYTHON) scripts/ingest.py
 
 test:
 	$(PYTHON) -m pytest -q

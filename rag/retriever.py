@@ -47,13 +47,18 @@ class HybridRetriever:
         cache: Redis | None = None,
         reranker: Reranker | None = None,
     ) -> None:
-        self._chunks = list(chunks)
-        tokenized_chunks = [_tokenize(chunk["content"]) for chunk in self._chunks]
-        self._bm25 = BM25Okapi(tokenized_chunks) if tokenized_chunks else None
-        self._chunks_by_id = {chunk["id"]: chunk for chunk in self._chunks}
+        self._set_chunks(chunks)
         self._vector_store = vector_store
         self._cache = cache if cache is not None else create_redis_client()
         self._reranker = reranker
+
+    async def replace_chunks(self, chunks: Sequence[ArticleChunk]) -> None:
+        self._set_chunks(chunks)
+        async for cache_key in self._cache.scan_iter(match="rag:*"):
+            await self._cache.delete(cache_key)
+
+    async def aclose(self) -> None:
+        await self._cache.aclose()
 
     async def retrieve(
         self,
@@ -150,6 +155,11 @@ class HybridRetriever:
             }
             for chunk, score in matches[:limit]
         ]
+
+    def _set_chunks(self, chunks: Sequence[ArticleChunk]) -> None:
+        self._chunks = list(chunks)
+        tokenized_chunks = [_tokenize(chunk["content"]) for chunk in self._chunks]
+        self._bm25 = BM25Okapi(tokenized_chunks) if tokenized_chunks else None
 
     @staticmethod
     def _cache_key(

@@ -24,6 +24,8 @@ class VectorSearchResult(TypedDict):
 class VectorStoreService(Protocol):
     async def add_documents(self, documents: Sequence[ArticleChunk]) -> None: ...
 
+    async def recreate(self) -> None: ...
+
     async def search(
         self,
         query: str,
@@ -37,6 +39,8 @@ class VectorStoreService(Protocol):
     async def count(self) -> int: ...
 
     async def health(self) -> bool: ...
+
+    async def aclose(self) -> None: ...
 
 
 class FakeEmbeddings(Embeddings):
@@ -110,11 +114,17 @@ class InMemoryVectorStore:
         for document_id in document_ids:
             self._documents.pop(document_id, None)
 
+    async def recreate(self) -> None:
+        self._documents.clear()
+
     async def count(self) -> int:
         return len(self._documents)
 
     async def health(self) -> bool:
         return True
+
+    async def aclose(self) -> None:
+        return None
 
     async def _embed_documents(
         self,
@@ -228,6 +238,14 @@ class QdrantVectorStore:
             wait=True,
         )
 
+    async def recreate(self) -> None:
+        async with self._collection_lock:
+            self._collection_ready = False
+            if await self._client.collection_exists(self._collection_name):
+                await self._client.delete_collection(self._collection_name)
+            await self._create_collection()
+            self._collection_ready = True
+
     async def count(self) -> int:
         await self._ensure_collection()
         result = await self._client.count(
@@ -240,6 +258,10 @@ class QdrantVectorStore:
         await self._client.get_collections()
         return True
 
+    async def aclose(self) -> None:
+        self._collection_ready = False
+        await self._client.close()
+
     async def _ensure_collection(self) -> None:
         if self._collection_ready:
             return
@@ -247,14 +269,17 @@ class QdrantVectorStore:
             if self._collection_ready:
                 return
             if not await self._client.collection_exists(self._collection_name):
-                await self._client.create_collection(
-                    collection_name=self._collection_name,
-                    vectors_config=models.VectorParams(
-                        size=self._dimensions,
-                        distance=models.Distance.COSINE,
-                    ),
-                )
+                await self._create_collection()
             self._collection_ready = True
+
+    async def _create_collection(self) -> None:
+        await self._client.create_collection(
+            collection_name=self._collection_name,
+            vectors_config=models.VectorParams(
+                size=self._dimensions,
+                distance=models.Distance.COSINE,
+            ),
+        )
 
     async def _embed_documents(
         self,

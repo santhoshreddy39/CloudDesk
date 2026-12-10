@@ -93,6 +93,14 @@ class InMemoryVectorStoreTests(unittest.IsolatedAsyncioTestCase):
         with self.assertRaisesRegex(ValueError, "limit"):
             await store.search("query", limit=0)
 
+    async def test_recreate_clears_all_indexed_documents(self) -> None:
+        store = InMemoryVectorStore()
+        await store.add_documents([_article_chunk("article-id", "Article content")])
+
+        await store.recreate()
+
+        self.assertEqual(await store.count(), 0)
+
 
 class QdrantVectorStoreTests(unittest.IsolatedAsyncioTestCase):
     async def test_upserts_queries_with_category_filter_and_deletes_points(self) -> None:
@@ -153,6 +161,21 @@ class QdrantVectorStoreTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(await store.count(), 4)
         self.assertTrue(await store.health())
         client.get_collections.assert_awaited_once()
+
+    async def test_recreate_replaces_collection(self) -> None:
+        client = AsyncMock()
+        client.collection_exists.return_value = True
+        store = QdrantVectorStore(
+            url="http://localhost:6333",
+            collection_name="knowledge",
+            dimensions=64,
+            client=client,
+        )
+
+        await store.recreate()
+
+        client.delete_collection.assert_awaited_once_with("knowledge")
+        client.create_collection.assert_awaited_once()
 
     def test_factory_chooses_configured_store_and_fails_for_missing_qdrant_url(self) -> None:
         memory_store = create_vector_store(
