@@ -1,6 +1,6 @@
 from datetime import datetime
 from decimal import Decimal
-from typing import Annotated
+from typing import Annotated, Literal
 from uuid import UUID
 
 from app.schemas.common import (
@@ -162,3 +162,52 @@ class CustomerListResponse(BaseModel):
     total: int = Field(ge=0)
     page: int = Field(ge=1)
     page_size: int = Field(ge=1, le=100)
+
+
+class KnowledgeArticleListQuery(BaseModel):
+    search: str | None = Field(default=None, max_length=200)
+    category: Category | None = None
+
+
+class KnowledgeArticleResponse(ResponseSchema):
+    id: UUID
+    slug: str
+    title: str
+    category: Category
+    tags: list[str]
+    summary: str
+    updated_at: datetime
+
+
+class KnowledgeArticleDetailResponse(KnowledgeArticleResponse):
+    content: str
+
+
+class KnowledgeSearchRequest(BaseModel):
+    query: Annotated[
+        str,
+        StringConstraints(strip_whitespace=True, min_length=1, max_length=2000),
+    ]
+    top_k: int = Field(default=5, ge=1, le=20)
+    mode: Literal["hybrid", "semantic", "keyword"] = "hybrid"
+    category: Category | None = None
+
+
+class KnowledgeEvidenceResponse(BaseModel):
+    id: UUID
+    title: str
+    source: str
+    snippet: str
+    score: float
+    url: str
+    article_id: UUID
+
+
+class KnowledgeSearchResponse(BaseModel):
+    results: list[KnowledgeEvidenceResponse]
+    mode: Literal["hybrid", "semantic", "keyword"]
+    took_ms: int = Field(ge=0)
+
+
+class KnowledgeReindexResponse(BaseModel):
+    indexed: int = Field(ge=0)

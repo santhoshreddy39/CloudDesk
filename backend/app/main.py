@@ -5,6 +5,7 @@ from contextlib import asynccontextmanager
 from app.api.customers import router as customers_router
 from app.api.health import SERVICE_NAME, SERVICE_VERSION
 from app.api.health import router as health_router
+from app.api.knowledge import router as knowledge_router
 from app.api.tickets import router as tickets_router
 from app.core.config import get_settings
 from app.core.database import create_tables, dispose_engine, engine
@@ -12,6 +13,10 @@ from app.core.logging import setup_logging
 from app.middleware.audit import AuditMiddleware
 from app.middleware.rate_limit import RateLimitMiddleware
 from app.middleware.request_id import RequestIdMiddleware
+from app.services.knowledge_service import (
+    KnowledgeRuntime,
+    create_knowledge_runtime,
+)
 from app.services.seed_service import bootstrap_demo_data
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
@@ -24,17 +29,24 @@ logger = logging.getLogger(__name__)
 
 @asynccontextmanager
 async def application_lifespan(api: FastAPI) -> AsyncGenerator[None, None]:
+    knowledge_runtime: KnowledgeRuntime | None = None
     try:
         if engine.dialect.name == "sqlite":
             await create_tables()
         if get_settings().demo_mode:
             await bootstrap_demo_data()
+        knowledge_runtime = await create_knowledge_runtime()
+        api.state.knowledge_runtime = knowledge_runtime
         yield
     finally:
         try:
-            rate_limiter = getattr(api.state, "rate_limit_middleware", None)
-            if rate_limiter is not None:
-                await rate_limiter.close()
+            try:
+                if knowledge_runtime is not None:
+                    await knowledge_runtime.aclose()
+            finally:
+                rate_limiter = getattr(api.state, "rate_limit_middleware", None)
+                if rate_limiter is not None:
+                    await rate_limiter.close()
         finally:
             await dispose_engine()
 
@@ -75,6 +87,7 @@ def create_app() -> ASGIApp:
     api.include_router(health_router)
     api.include_router(customers_router)
     api.include_router(tickets_router)
+    api.include_router(knowledge_router)
     api.add_exception_handler(RequestValidationError, _validation_error)
     api.add_exception_handler(Exception, _internal_server_error)
 

@@ -1,3 +1,6 @@
+from collections.abc import Mapping, Sequence
+from typing import Any
+
 from app.models.entities import Incident, Product, SupportArticle
 from app.repositories.base import BaseRepository
 from sqlalchemy import or_, select
@@ -13,6 +16,38 @@ class ProductRepository(BaseRepository[Product]):
 
 class SupportArticleRepository(BaseRepository[SupportArticle]):
     model = SupportArticle
+
+    async def replace_all(self, articles: Sequence[Mapping[str, Any]]) -> None:
+        existing_result = await self.session.scalars(select(SupportArticle))
+        existing_by_slug = {
+            article.slug: article for article in existing_result.all()
+        }
+        incoming_slugs: set[str] = set()
+        for values in articles:
+            slug = values.get("slug")
+            if not isinstance(slug, str) or not slug:
+                raise ValueError("Knowledge article slug must be a non-empty string")
+            if slug in incoming_slugs:
+                raise ValueError(f"Duplicate knowledge article slug: {slug}")
+            incoming_slugs.add(slug)
+
+            existing = existing_by_slug.pop(slug, None)
+            if existing is None:
+                self.session.add(SupportArticle(**dict(values)))
+                continue
+            for field in (
+                "title",
+                "category",
+                "tags",
+                "summary",
+                "content",
+                "source",
+            ):
+                setattr(existing, field, values[field])
+
+        for article in existing_by_slug.values():
+            await self.session.delete(article)
+        await self.session.flush()
 
     async def get_by_slug(self, slug: str) -> SupportArticle | None:
         result = await self.session.scalars(
