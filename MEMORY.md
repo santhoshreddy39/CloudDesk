@@ -105,6 +105,7 @@ Unknown tools require approval. Timeout is `TOOL_TIMEOUT_SECONDS`.
 ## RAG and memory facts
 
 - Knowledge source: `sample_data/knowledge_base/*.md` (15 articles) with YAML front-matter `title`, `category`, `tags`, `summary`.
+- P5-1 (2026-12-10): `rag/chunking.py` loads and validates the article files, returns stable article IDs and source paths, and creates heading-prefixed 900-character chunks with 150-character overlap. Demo seeding reuses the same loader.
 - Chunk on headings, then 900-character windows with 150-character overlap. Prefix each chunk with `"{title} - {heading}"`.
 - Retrieval: semantic ∪ BM25 → reciprocal rank fusion (`k=60`) → heuristic rerank → optional LLM rerank → one hit per article.
 - Modes: `hybrid` (default), `semantic`, `keyword`.
@@ -136,14 +137,14 @@ Update each row in place. Do not mark a row done from intention.
 
 | Surface | State on 2026-12-10 |
 |---|---|
-| Implemented | Phase 1 (settings, JSON logging, health, request id, offline harness, Makefile, `.env.example`), Phase 2 (16 SQLAlchemy models, PostgreSQL schema/RLS/migrations, repositories, sample fixtures, seed bootstrap and generated SQL), Phase 3 tasks P3-1 (JWT verification and role checks), P3-3 (Redis rate limiting), and P3-4 (audit middleware and request pipeline). P4-1 contract, P4-2 ticket API, and P4-3 customer API are implemented. P3-2 demo authentication routes and token issuance remain pending. |
-| Validated locally | P4-3 customer API, P4-2 ticket API, P4-1 support-schema, and audit middleware: 18 focused tests passed; Ruff passed and Pylance reported no diagnostics in changed implementation files. PyJWT emitted warnings because the existing local test secret is shorter than its recommended HS256 key length. TypeScript compiler is not installed and no frontend package is configured. Previous offline pytest: 63 passed with `PYTHONPATH=backend;.`; Ruff and `uv lock --check` clean. GNU Make is not installed, so Makefile targets are unrun; `scripts/seed.py` was run twice against temporary SQLite and was idempotent. `make demo` does not exist yet. PostgreSQL DDL, RLS and `seed.sql` were checked locally but have not been run on a real PostgreSQL or Supabase account. |
-| Merge status | P3-1, P3-3, and P3-4 are merged into `development` (PRs #9, #10, and #11). P4-1 is merged into `development` (PR #12), and P4-2 is merged (PR #13). P4-3 is complete locally on `feature/api-customers` and is not merged. P3-2 remains pending. |
+| Implemented | Phase 1 (settings, JSON logging, health, request id, offline harness, Makefile, `.env.example`), Phase 2 (16 SQLAlchemy models, PostgreSQL schema/RLS/migrations, repositories, sample fixtures, seed bootstrap and generated SQL), Phase 3 tasks P3-1 (JWT verification and role checks), P3-3 (Redis rate limiting), and P3-4 (audit middleware and request pipeline). P4-1 contract, P4-2 ticket API, P4-3 customer API, and P5-1 article loading and chunking are implemented. P3-2 demo authentication routes and token issuance, and P5-2 through P5-4, remain pending. |
+| Validated locally | P5-1: the full offline pytest suite passed (81 tests), Ruff passed, and Pylance reported no diagnostics in changed Python implementation files. PyJWT emitted warnings because the existing local test secret is shorter than its recommended HS256 key length. Earlier P4-3 customer API focused tests passed (18); TypeScript compiler is not installed and no frontend package is configured. GNU Make is not installed, so Makefile targets are unrun; `scripts/seed.py` was run twice against temporary SQLite and was idempotent. `make demo` does not exist yet. PostgreSQL DDL, RLS and `seed.sql` were checked locally but have not been run on a real PostgreSQL or Supabase account. |
+| Merge status | P3-1, P3-3, and P3-4 are merged into `development` (PRs #9, #10, and #11). P4-1 is merged into `development` (PR #12), and P4-2 is merged (PR #13). P4-3 remains unmerged per the prior status. P5-1 is complete locally on `feature/rag-chunking` and is not merged. P3-2 and P5-2 through P5-4 remain pending. |
 | Repair | The Phase 1 merge into `development` had left `main.py`, `health.py`, `request_id.py`, `pyproject.toml`, `uv.lock` and `tests/api/test_health.py` as two spliced versions (no test could be collected). They were repaired on the Phase 2 branch to the richer design in `docs/API_CONTRACT.md`; `uv.lock` was regenerated. |
 | Cloud credentials | None used. |
 | Applied to a real account | Nothing. |
 | GitHub Actions | Workflow files are not in the repo. None have been executed. |
-| Phase plan | Phases 1 and 2 validated locally. Phase 3 is in progress: P3-1, P3-3, and P3-4 validated locally; P3-2 remains pending. Phase 4 is in progress: P4-1 and P4-2 merged; P4-3 validated locally. Phases 5-13 not started. |
+| Phase plan | Phases 1 and 2 validated locally. Phase 3 is in progress: P3-1, P3-3, and P3-4 validated locally; P3-2 remains pending. Phase 4 is in progress: P4-1 and P4-2 merged; P4-3 validated locally. Phase 5 is in progress: P5-1 validated locally; P5-2 through P5-4 remain pending. Phases 6-13 not started. |
 
 ## Open questions from `CLAUDE.md` §20
 

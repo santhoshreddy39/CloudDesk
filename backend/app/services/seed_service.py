@@ -1,11 +1,9 @@
 import json
 import logging
-import re
 from pathlib import Path
 from typing import Any
-from uuid import NAMESPACE_URL, UUID, uuid5
+from uuid import UUID
 
-import yaml
 from app.core.config import get_settings
 from app.core.database import AsyncSessionFactory
 from app.repositories import (
@@ -29,7 +27,8 @@ from app.repositories import (
 )
 from app.schemas.common import Category
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
-from yaml import YAMLError
+
+from rag.chunking import load_article_files
 
 logger = logging.getLogger(__name__)
 REPOSITORIES: dict[str, type[BaseRepository[Any]]] = {
@@ -61,10 +60,6 @@ SAMPLE_JSON_FILES = (
     "ticket_messages.json",
 )
 REPOSITORY_ROOT = Path(__file__).resolve().parents[3]
-ARTICLE_FRONTMATTER = re.compile(
-    r"\A---\r?\n(.*?)\r?\n---(?:\r?\n|\Z)(.*)\Z",
-    re.DOTALL,
-)
 
 DemoRecords = dict[str, list[dict[str, Any]]]
 
@@ -113,59 +108,18 @@ def _load_json_records(
 
 
 def _load_articles(sample_path: Path) -> list[dict[str, Any]]:
-    article_directory = sample_path / "knowledge_base"
-    article_paths = sorted(article_directory.glob("*.md"))
-    if not article_paths:
-        raise FileNotFoundError(f"No knowledge articles found in {article_directory}")
-
     articles: list[dict[str, Any]] = []
-    for article_path in article_paths:
-        content = article_path.read_text(encoding="utf-8")
-        match = ARTICLE_FRONTMATTER.match(content)
-        if match is None:
-            raise ValueError(f"Missing YAML front matter in {article_path}")
+    for article in load_article_files(sample_path / "knowledge_base"):
         try:
-            metadata = yaml.safe_load(match.group(1))
-        except YAMLError as error:
-            raise ValueError(f"Invalid YAML front matter in {article_path}") from error
-        if not isinstance(metadata, dict):
-            raise TypeError(f"Expected YAML metadata in {article_path}")
-
-        slug = metadata.get("slug")
-        title = metadata.get("title")
-        category = metadata.get("category")
-        tags = metadata.get("tags")
-        summary = metadata.get("summary")
-        if not all(
-            isinstance(value, str) and value.strip()
-            for value in (slug, title, category, summary)
-        ):
-            raise ValueError(f"Article metadata is incomplete in {article_path}")
-        if not isinstance(tags, list) or not all(
-            isinstance(tag, str) for tag in tags
-        ):
-            raise ValueError(f"Article tags must be a list of strings in {article_path}")
-        try:
-            category_value = Category(category).value
+            category_value = Category(article["category"]).value
         except ValueError as error:
             raise ValueError(
-                f"Article has an unknown category in {article_path}"
+                f"Article has an unknown category in {article['source']}"
             ) from error
-
-        body = match.group(2).strip()
-        if not body:
-            raise ValueError(f"Article content is empty in {article_path}")
-        relative_source = article_path.relative_to(sample_path.parent).as_posix()
         articles.append(
             {
-                "id": str(uuid5(NAMESPACE_URL, f"clouddesk:article:{slug}")),
-                "slug": slug,
-                "title": title,
+                **article,
                 "category": category_value,
-                "tags": tags,
-                "summary": summary,
-                "content": body,
-                "source": relative_source,
             }
         )
     return articles
