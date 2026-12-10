@@ -1,10 +1,23 @@
-# Project 1 – Backend API Contract (v1)
+# Project 1 - Backend API Contract (v1)
 
-Base URL: `http://localhost:8000` (env `NEXT_PUBLIC_API_URL`). All routes below are prefixed with `/api/v1`
-except the health routes. All non-auth routes require `Authorization: Bearer <jwt>`.
-Every response carries `X-Request-ID`. A caller-supplied value is echoed when it is 1–128 characters
-from `A-Za-z0-9._:-`; any other value is replaced with a UUID. CORS exposes `X-Request-ID`.
-Errors: `{ "detail": string }` with proper HTTP status.
+This document defines the target v1 contract; it does not imply that every route
+is implemented. As of P4-1, the backend still exposes health routes only. The
+P3-2 demo-login/token-issuing route and the P4 ticket/customer routes remain
+pending implementation.
+
+Base URL: `http://localhost:8000` (frontend env `NEXT_PUBLIC_API_URL`). All
+routes below are prefixed with `/api/v1` except the health routes. Protected
+routes require `Authorization: Bearer <jwt>` and the role stated by their
+section. Every HTTP response carries `X-Request-ID`. A caller-supplied value is
+echoed when it is one ASCII value of 1-128 characters from
+`A-Za-z0-9._:-`; otherwise the server generates a UUID. CORS exposes
+`X-Request-ID`.
+
+Errors use `{ "detail": string }`. Common statuses are `401` for missing or
+invalid authentication, `403` for insufficient role, `404` for a missing
+resource, `422` for invalid request values, `429` for rate limiting, and `503`
+when the rate-limit store is unavailable. Route implementations must preserve
+this response envelope when normalizing validation errors.
 
 ## Health (no prefix, no auth)
 | Method | Path | Response |
@@ -27,9 +40,9 @@ Errors: `{ "detail": string }` with proper HTTP status.
 ## Tickets
 | Method | Path | Notes |
 |---|---|---|
-| GET | `/tickets?status=&severity=&search=&page=1&page_size=20` | `{ items: TicketSummary[], total, page, page_size }` |
-| POST | `/tickets` | body `{ customer_id, subject, body, channel?: "email"|"chat"|"web"|"api" }` → `Ticket` (also creates first `ticket_messages` row; does **not** start the workflow) |
-| GET | `/tickets/{id}` | `TicketDetail` |
+| GET | `/tickets?status=&severity=&search=&page=1&page_size=20` | `TicketListResponse`; default order is `created_at` descending, then `id` ascending |
+| POST | `/tickets` | `TicketCreateRequest` → **201** `Ticket` (also creates the first customer `ticket_messages` row; does **not** start the workflow) |
+| GET | `/tickets/{id}` | `TicketDetail`; `{id}` is the ticket UUID, not its human-readable ticket number |
 | POST | `/tickets/{id}/run` | starts the LangGraph workflow (background task). **202** `{ workflow_id, status:"running" }`. **409** when the ticket is already `waiting_on_approval` |
 | GET | `/tickets/{id}/workflow` | `WorkflowState` (latest run) |
 | GET | `/tickets/{id}/events` | `WorkflowEvent[]` (node transitions, tool calls, timings) |
@@ -39,18 +52,55 @@ Errors: `{ "detail": string }` with proper HTTP status.
 | PATCH | `/tickets/{id}` | body `{ status?, severity?, assigned_to? }` → `Ticket` |
 
 Mutating ticket routes (`POST /tickets`, `/run`, `/reply`, `/request-info`, `/escalate`, and `PATCH`) require role `agent` or `admin`. A `viewer` receives **403**.
+The read-only ticket and customer routes require at least role `viewer`.
+
+`GET /tickets` accepts optional exact `status` and `severity` filters and a
+case-insensitive partial `search` over ticket number, subject, and body.
+`search` is limited to 200 characters. `page` starts at 1; `page_size` defaults
+to 20 and is limited to 100. Invalid enum values, page numbers, or page sizes
+return **422**. A ticket or referenced customer that does not exist returns
+**404**. The create request defaults
+`channel` to `email`; `subject` must contain 1-500 non-whitespace characters,
+and `body` must contain at least one non-whitespace character. The server
+assigns the ticket ID, ticket number, status, severity, and timestamps.
+
+Ticket creation and its initial customer message are one transaction. If the
+customer ID is unknown or either write fails, the request must not leave a
+ticket without its initial message. Creating a ticket does not run the AI
+workflow or send an outbound email or notification.
+New tickets start with status `new`, severity `medium`, no category, no
+escalation required, and approval status `not_required`. The initial message
+uses role `customer`, the customer's name as `author_name`, the submitted body,
+`internal: false`, and an empty attachment list.
 
 Types:
 ```ts
+type UUID = string
+type ISODateTime = string
+type DecimalString = string
 type TicketStatus = "new"|"in_progress"|"waiting_on_customer"|"waiting_on_approval"|"escalated"|"resolved"|"closed";
 type Severity = "low"|"medium"|"high"|"critical";
+type TicketChannel = "email"|"chat"|"web"|"api";
 type Category = "login_issue"|"billing"|"api_failure"|"workspace_permissions"|"storage_quota"|"integration"|"feature_request"|"account"|"security"|"other";
+type ApprovalStatus = "not_required"|"pending"|"approved"|"rejected";
 
-TicketSummary = { id, ticket_number, subject, status, severity, category, customer_id, customer_name, channel, created_at, updated_at, escalation_required:boolean, approval_status: "not_required"|"pending"|"approved"|"rejected" }
-Ticket = TicketSummary & { body, assigned_to?, resolved_at?, tags: string[] }
-TicketMessage = { id, ticket_id, role: "customer"|"agent"|"system"|"ai", author_name, body, internal:boolean, attachments: {name,url,size}[], created_at }
-TicketDetail = Ticket & { messages: TicketMessage[], customer: Customer, subscription: Subscription|null, history: TicketSummary[], workflow: WorkflowState|null, resolution_actions: ResolutionAction[], escalation: Escalation|null }
+TicketCreateRequest = { customer_id: UUID, subject: string, body: string, channel?: TicketChannel }
+TicketListResponse = { items: TicketSummary[], total: number, page: number, page_size: number }
+TicketSummary = { id: UUID, ticket_number: string, subject: string, status: TicketStatus, severity: Severity, category: Category|null, customer_id: UUID, customer_name: string, channel: TicketChannel, created_at: ISODateTime, updated_at: ISODateTime, escalation_required: boolean, approval_status: ApprovalStatus }
+Ticket = TicketSummary & { body: string, assigned_to: UUID|null, resolved_at: ISODateTime|null, tags: string[] }
+TicketMessage = { id: UUID, ticket_id: UUID, role: "customer"|"agent"|"system"|"ai", author_name: string, body: string, internal: boolean, attachments: {name: string, url: string, size: number}[], created_at: ISODateTime }
+TicketDetail = Ticket & { messages: TicketMessage[], customer: Customer, subscription: Subscription|null, workspaces: Workspace[], history: TicketSummary[], history_total: number }
 ```
+
+`TicketDetail.history` contains up to the 10 most recent tickets for the same
+customer, excluding the current ticket, and `history_total` gives the total
+number of matching prior tickets. Workflow state, events, actions, and
+escalations are separate workflow resources; they are not duplicated in this
+Phase 4 ticket response. `customer_name` is joined from the customer record;
+`category` is `null` until classification supplies one. New tickets use the
+defaults documented above. `UUID` is a UUID-formatted string and `ISODateTime`
+is an ISO 8601 timestamp. Monetary decimal values are JSON strings to avoid
+floating-point precision loss.
 
 ## Workflow state (what the right-hand panel renders)
 ```ts
@@ -95,15 +145,30 @@ WorkflowEvent = { id, workflow_id, ticket_id, event_type: "node_started"|"node_c
 ## Customers
 | Method | Path |
 |---|---|
-| GET | `/customers?search=&page=&page_size=` → `{items: Customer[], total, page, page_size}` |
-| GET | `/customers/{id}` → `CustomerDetail = Customer & { subscription, workspace, tickets: TicketSummary[], memory: CustomerMemory[] }` |
+| GET | `/customers?search=&page=1&page_size=20` → `CustomerListResponse` |
+| GET | `/customers/{id}` → `CustomerDetail`; `{id}` is the customer UUID |
 
 ```ts
-Customer = { id, name, email, company, plan_name, status: "active"|"trial"|"past_due"|"churned", created_at, region, lifetime_value }
-Subscription = { id, customer_id, plan: "free"|"pro"|"business"|"enterprise", seats, status, renews_at, mrr, storage_quota_gb, storage_used_gb, api_rate_limit }
-Workspace = { id, customer_id, name, member_count, storage_used_gb, integrations: string[], sso_enabled: boolean }
-CustomerMemory = { id, customer_id, memory_type: "preference"|"past_issue"|"troubleshooting"|"note", content, source_ticket_id?, created_at }
+type CustomerStatus = "active"|"trial"|"past_due"|"churned";
+type SubscriptionPlan = "free"|"pro"|"business"|"enterprise";
+CustomerListResponse = { items: Customer[], total: number, page: number, page_size: number }
+Customer = { id: UUID, name: string, email: string, company: string, plan_name: SubscriptionPlan|null, status: CustomerStatus, created_at: ISODateTime, updated_at: ISODateTime, region: string, lifetime_value: DecimalString }
+Subscription = { id: UUID, customer_id: UUID, plan: SubscriptionPlan, seats: number, status: string, renews_at: ISODateTime|null, mrr: DecimalString, storage_quota_gb: number, storage_used_gb: number, api_rate_limit: number }
+Workspace = { id: UUID, customer_id: UUID, name: string, member_count: number, storage_used_gb: number, integrations: string[], sso_enabled: boolean }
+CustomerDetail = Customer & { subscription: Subscription|null, workspaces: Workspace[], tickets: TicketSummary[], tickets_total: number }
 ```
+
+Customer search is a case-insensitive partial match over name, email, and
+company and is limited to 200 characters. Pagination uses the same page
+defaults and maximum as tickets. A missing customer returns **404**.
+`plan_name` is derived from the customer's subscription and is `null` when no
+subscription exists. Decimal money fields
+(`lifetime_value` and `mrr`) are serialized as strings. `CustomerDetail.tickets`
+contains up to the 10 most recent tickets for that customer; `tickets_total`
+reports the full count.
+
+The Phase 4 customer endpoint does not return customer-memory notes. The memory
+service and its privacy safeguards are added in a later phase.
 
 ## Knowledge base
 | Method | Path |

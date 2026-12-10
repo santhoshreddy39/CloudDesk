@@ -30,6 +30,7 @@ Durable facts for this repository. `CLAUDE.md` wins if this file drifts. Update 
 - 2026-12-09 - N1/P3-1: PyJWT verifies HS256 access tokens with `settings.effective_jwt_secret`, requires `sub` and `exp`, and checks audience `authenticated`. The app role is read only from the signed `app_metadata.role` claim, not Supabase's top-level PostgreSQL `role`; `require_role` applies the viewer < agent < admin hierarchy.
 - 2026-11-21 - Phase 2: `sample_data/previous_resolutions.json` is NOT loaded into the database (there is no table for it among the 16). The Knowledge Agent reads it directly for similar cases in Phase 8.
 - 2026-11-21 - Phase 2: `database/seed.sql` is generated from the same records by `scripts/generate_seed_sql.py`; a test fails if it is stale. `database/schema.sql` was bootstrapped from the models and is now hand-owned. Migration 0001 copies it, 0002 copies `rls_policies.sql`.
+- 2026-12-10 - P4-1 API contract: ticket/customer detail responses return `workspaces` as a list because the data model allows multiple workspaces per customer. Ticket and customer histories include the 10 most recent summaries plus a total count; workflow state remains a separate resource. Decimal money values are JSON strings.
 
 ## Roles
 
@@ -132,16 +133,16 @@ Cases live in `datasets/eval_cases.json` and each case needs a valid `expected_c
 
 Update each row in place. Do not mark a row done from intention.
 
-| Surface | State on 2026-12-09 |
+| Surface | State on 2026-12-10 |
 |---|---|
-| Implemented | Phase 1 (settings, JSON logging, health, request id, offline harness, Makefile, `.env.example`), Phase 2 (16 SQLAlchemy models, PostgreSQL schema/RLS/migrations, repositories, sample fixtures, seed bootstrap and generated SQL), and Phase 3 tasks P3-1 (JWT verification and role checks), P3-3 (Redis rate limiting), and P3-4 (audit middleware and request pipeline). P3-2 demo authentication routes and token issuance remain pending. |
-| Validated locally | Offline pytest: 63 passed with `PYTHONPATH=backend;.`; Ruff and `uv lock --check` clean. GNU Make is not installed, so Makefile targets are unrun; `scripts/seed.py` was run twice against temporary SQLite and was idempotent. `make demo` does not exist yet. PostgreSQL DDL, RLS and `seed.sql` were checked locally but have not been run on a real PostgreSQL or Supabase account. |
-| Merge status | P3-1, P3-3, and P3-4 are merged into `development` (PRs #9, #10, and #11). P3-2 remains pending. |
+| Implemented | Phase 1 (settings, JSON logging, health, request id, offline harness, Makefile, `.env.example`), Phase 2 (16 SQLAlchemy models, PostgreSQL schema/RLS/migrations, repositories, sample fixtures, seed bootstrap and generated SQL), Phase 3 tasks P3-1 (JWT verification and role checks), P3-3 (Redis rate limiting), and P3-4 (audit middleware and request pipeline). P4-1 ticket/customer API contract, Pydantic schemas, and TypeScript types are complete locally. P3-2 demo authentication routes and token issuance, P4-2 ticket API, and P4-3 customer API remain pending. |
+| Validated locally | P4-1 support-schema tests: 5 passed; Ruff passed for the changed Python schema/test files. TypeScript compiler is not installed and no frontend package is configured. Previous offline pytest: 63 passed with `PYTHONPATH=backend;.`; Ruff and `uv lock --check` clean. GNU Make is not installed, so Makefile targets are unrun; `scripts/seed.py` was run twice against temporary SQLite and was idempotent. `make demo` does not exist yet. PostgreSQL DDL, RLS and `seed.sql` were checked locally but have not been run on a real PostgreSQL or Supabase account. |
+| Merge status | P3-1, P3-3, and P3-4 are merged into `development` (PRs #9, #10, and #11). P4-1 is not merged yet. P3-2, P4-2, and P4-3 remain pending. |
 | Repair | The Phase 1 merge into `development` had left `main.py`, `health.py`, `request_id.py`, `pyproject.toml`, `uv.lock` and `tests/api/test_health.py` as two spliced versions (no test could be collected). They were repaired on the Phase 2 branch to the richer design in `docs/API_CONTRACT.md`; `uv.lock` was regenerated. |
 | Cloud credentials | None used. |
 | Applied to a real account | Nothing. |
 | GitHub Actions | Workflow files are not in the repo. None have been executed. |
-| Phase plan | Phases 1 and 2 validated locally. Phase 3 is in progress: P3-1, P3-3, and P3-4 validated locally; P3-2 remains pending. Phases 4-13 not started. |
+| Phase plan | Phases 1 and 2 validated locally. Phase 3 is in progress: P3-1, P3-3, and P3-4 validated locally; P3-2 remains pending. Phase 4 is in progress: P4-1 complete locally; P4-2 and P4-3 pending. Phases 5-13 not started. |
 
 ## Open questions from `CLAUDE.md` §20
 
