@@ -8,9 +8,9 @@ Status values: `not started`, `in progress`, `implemented`, `validated locally`.
 |---|---|---|
 | 1 | Runtime skeleton | validated locally |
 | 2 | Persistence and demo data | validated locally |
-| 3 | Identity and request guards | not started |
-| 4 | Support API | in progress |
-| 5 | Knowledge pipeline | in progress |
+| 3 | Identity and request guards | in progress (P3-2 demo auth routes pending) |
+| 4 | Support API | validated locally |
+| 5 | Knowledge pipeline | implemented (exit gap: no labelled hit-rate@3 test) |
 | 6 | Tools and policy | not started |
 | 7 | Rules and guardrails | not started |
 | 8 | Specialist agents | not started |
